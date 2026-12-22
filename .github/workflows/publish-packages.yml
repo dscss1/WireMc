@@ -60,6 +60,6 @@ jobs:
           fi
           printf 'WIREMC_VERSION=%s\n' "$package_version" >> "$GITHUB_ENV"
       - name: Check and publish common and paper
-        run: ./gradlew --no-daemon publishGitHubPackages -PwiremcVersion="$WIREMC_VERSION"
+        run: ./gradlew --no-daemon --console=plain --stacktrace publishGitHubPackages -PwiremcVersion="$WIREMC_VERSION"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
