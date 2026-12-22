@@ -1,6 +1,11 @@
 package ua.dscss2.wiremc;
 
 import ua.dscss2.wiremc.codec.PacketCodec;
+import ua.dscss2.wiremc.annotation.AnnotatedHandlers;
+import ua.dscss2.wiremc.annotation.AnnotatedPackets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.LinkedHashMap;
 import ua.dscss2.wiremc.event.NetworkListener;
 import ua.dscss2.wiremc.context.PacketContext;
 import ua.dscss2.wiremc.handler.PacketDispatcher;
@@ -126,6 +131,79 @@ public final class WireNetwork<C> implements AutoCloseable {
         Objects.requireNonNull(owner);
         registry.register(id, type, direction);
         packetOwners.put(type, owner);
+    }
+
+    /** Register annotated packet classes on a client or an embedded/custom network. */
+    public final void registerPackets(Class<?>... types) {
+        registerPacketsFor(internalOwner, types);
+    }
+
+    public final synchronized void registerPacketsFor(Object owner, Class<?>... types) {
+        Objects.requireNonNull(types);
+        List<PacketDefinition<?>> definitions = new ArrayList<>();
+        for (var type : types) {
+            if (!Packet.class.isAssignableFrom(Objects.requireNonNull(type))) {
+                throw new IllegalArgumentException("Annotated type must implement Packet: " + type.getName());
+            }
+            definitions.add(AnnotatedPackets.describe(type.asSubclass(Packet.class)));
+        }
+        applyAnnotated(owner, definitions, List.of());
+    }
+
+    public void registerHandlers(Object... handlers) {
+        registerHandlersFor(internalOwner, handlers);
+    }
+
+    /** Scan only these instances. An omitted handler list scans the owner itself. */
+    public synchronized void registerHandlersFor(Object owner, Object... handlers) {
+        Objects.requireNonNull(owner);
+        Objects.requireNonNull(handlers);
+        List<AnnotatedHandlers.Binding<C, ?>> bindings = AnnotatedHandlers.<C>scan(
+                handlers.length == 0 ? new Object[]{owner} : handlers);
+        List<PacketDefinition<?>> definitions = new ArrayList<>();
+        for (var binding : bindings) definitions.add(binding.definition());
+        applyAnnotated(owner, definitions, bindings);
+    }
+
+    private void applyAnnotated(Object owner, List<PacketDefinition<?>> definitions,
+                                List<AnnotatedHandlers.Binding<C, ?>> bindings) {
+        Objects.requireNonNull(owner);
+        Map<String, PacketDefinition<?>> ids = new LinkedHashMap<>();
+        Map<Class<? extends Packet>, PacketDefinition<?>> types = new LinkedHashMap<>();
+        for (var definition : definitions) {
+            var duplicateId = ids.putIfAbsent(definition.id(), definition);
+            var duplicateType = types.putIfAbsent(definition.type(), definition);
+            if ((duplicateId != null && !duplicateId.equals(definition))
+                    || (duplicateType != null && !duplicateType.equals(definition))) {
+                throw new IllegalArgumentException("Conflicting annotated packet registration: " + definition.id());
+            }
+            var existing = registry.getDefinition(definition.type());
+            var existingId = registry.getDefinition(definition.id());
+            if ((existing != null && (!existing.equals(definition) || packetOwners.get(definition.type()) != owner))
+                    || (existingId != null && !existingId.equals(definition))) {
+                throw new IllegalArgumentException("Packet is already registered with different metadata or owner: " + definition.id());
+            }
+        }
+        for (var binding : bindings) {
+            if (dispatcher.hasHandler(binding.definition().type())) {
+                throw new IllegalArgumentException("Packet already has a handler: " + binding.definition().id());
+            }
+        }
+        // Validation completes before any registry or dispatcher mutation.
+        for (var definition : types.values()) {
+            if (registry.getDefinition(definition.type()) == null) {
+                registerDefinition(owner, definition);
+            }
+        }
+        for (var binding : bindings) installBinding(owner, binding);
+    }
+
+    private <T extends Packet> void registerDefinition(Object owner, PacketDefinition<T> definition) {
+        register(owner, definition.id(), definition.type(), definition.direction());
+    }
+
+    private <T extends Packet> void installBinding(Object owner, AnnotatedHandlers.Binding<C, T> binding) {
+        on(owner, binding.definition().type(), binding.handler());
     }
 
     /** Returns the explicit registration owner, or null for unknown/ownerless packets. */
