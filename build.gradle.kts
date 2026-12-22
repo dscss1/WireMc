@@ -37,6 +37,12 @@ val validateGitHubPackages by tasks.registering {
 }
 
 subprojects {
+    tasks.withType<Jar>().configureEach {
+        from(rootProject.file("LICENSE")) {
+            into("META-INF")
+            rename { "LICENSE-wiremc" }
+        }
+    }
     plugins.withId("maven-publish") {
         extensions.configure<PublishingExtension> {
             repositories {
@@ -54,6 +60,13 @@ subprojects {
                     name.set("WireMC ${project.name}")
                     description.set("Packet transport between Fabric clients and Bukkit plugins.")
                     url.set("https://github.com/${githubRepository.get()}")
+                    licenses {
+                        license {
+                            name.set("MIT License")
+                            url.set("https://opensource.org/license/mit")
+                            distribution.set("repo")
+                        }
+                    }
                 }
             }
         }

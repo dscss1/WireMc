@@ -104,6 +104,10 @@ configurable. `/wiremc status` requires `wiremc.admin`, granted to operators by
 default. See the [usage guide](docs/usage.md) before enabling signing or sending
 packets during connection setup.
 
+## License
+
+WireMC is available under the [MIT License](LICENSE).
+
 ## Our stance on AI
 
 We are against using generative AI for project contributions. We value original

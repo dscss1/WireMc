@@ -3,6 +3,7 @@
   "id": "wiremc",
   "version": "${version}",
   "name": "WireMC",
+  "license": "MIT",
   "description": "Shared packet transport between Fabric clients and Bukkit plugins.",
   "environment": "client",
   "entrypoints": {

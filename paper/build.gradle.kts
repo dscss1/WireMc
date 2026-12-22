@@ -51,6 +51,7 @@ val commonJar = project(":common").tasks.named<Jar>("jar")
 tasks.jar {
     from(commonJar.map { zipTree(it.archiveFile.get().asFile) }) {
         exclude("META-INF/MANIFEST.MF")
+        exclude("META-INF/LICENSE-wiremc")
     }
 }
 
