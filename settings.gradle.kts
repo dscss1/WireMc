@@ -1,2 +1,2 @@
 rootProject.name = "wiremc"
-include("common")
+include("common", "paper")

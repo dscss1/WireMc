@@ -1,0 +1,15 @@
+name: WireMC
+version: '${version}'
+main: ua.dscss2.wiremc.paper.WireMCPlugin
+api-version: '1.21'
+description: Shared Fabric client packet transport exposed through Bukkit ServicesManager.
+author: dscss2
+commands:
+  wiremc:
+    description: Show WireMC service diagnostics.
+    usage: /wiremc status
+    permission: wiremc.admin
+permissions:
+  wiremc.admin:
+    description: View WireMC status and network counters.
+    default: op

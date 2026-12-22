@@ -1,0 +1,9 @@
+security:
+  signing-enabled: false
+
+# Applied on startup. Values must be positive; refill must also be finite.
+network:
+  request-timeout-millis: 5000
+  rate-limit:
+    capacity: 40
+    refill-per-second: 20.0
