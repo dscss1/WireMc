@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "wiremc",
+  "version": "${version}",
+  "name": "WireMC",
+  "description": "Shared packet transport between Fabric clients and Bukkit plugins.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["ua.dscss2.wiremc.fabric.WireMCClient"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}",
+    "fabric-api": ">=${fabric_api}"
+  }
+}
