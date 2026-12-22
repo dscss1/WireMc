@@ -43,13 +43,11 @@ Fabric targets: `1.21.1`, `1.21.11`, `26.1`, `26.1.1`, `26.1.2`, `26.2`,
 ./gradlew :fabric:26.4.1:runClient
 ```
 
-The IDEA run configuration **WireMC Fabric 26.4.1** runs the same client task.
 Replace the version in the task path to select another target. Game data is
 stored in `fabric/run/<version>/`.
 
 Common, Paper, and Fabric 1.21.x are compiled for Java 21; Fabric 26.x targets
-Java 25. The build itself uses Java 25. See the [verification report](docs/build-verification.md)
-for what has actually been tested.
+Java 25. The build itself uses Java 25.
 
 ## Install on a server
 
@@ -438,8 +436,7 @@ network. Do not register built-in handshake packets again.
 
 The build checks packaged plugin/mod metadata and includes tests for packets,
 request/response routing, session cleanup, key persistence, and successful signed
-communication. See [the verification report](docs/build-verification.md) for
-results and runtime limitations.
+communication. Run the commands above to check your checkout.
 
 ## Our stance on AI
 
