@@ -18,8 +18,10 @@ Install the standalone WireMC plugin on the server and the matching WireMC mod
 plus Fabric API on the client. WireMC alone establishes the transport; your
 consumers add the packets and feature logic.
 
-Add WireMC's Maven repository and credentials as described in
-[GitHub Packages](github-packages.md). The shared module uses
+Use the repository URL listed in [GitHub Packages](github-packages.md).
+For downloading dependencies, GitHub requires a classic token with
+`read:packages`; store `gpr.user` and `gpr.key` in your user-level
+`~/.gradle/gradle.properties`. The shared module uses
 `compileOnly("ua.dscss2:wiremc-common:1.0-SNAPSHOT")`; your server plugin uses
 `compileOnly("ua.dscss2:wiremc-paper:1.0-SNAPSHOT")` alongside its normal Bukkit/Paper
 API dependency.

@@ -40,63 +40,10 @@ inspect the workflow log before retrying an immutable release version.
 Packages appear on the repository's **Packages** page after the workflow succeeds.
 The workflow must be committed to GitHub before it can run.
 
-## Using WireMC as a dependency
-
-GitHub's Maven registry requires authentication even for public packages.
-Create a GitHub **personal access token (classic)** with `read:packages` and access
-to the repository. See [GitHub's Gradle registry documentation](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry).
-
-Store the credentials in your user-level
-`~/.gradle/gradle.properties`, outside your source repository:
-
-```properties
-gpr.user=YOUR_GITHUB_USERNAME
-gpr.key=YOUR_CLASSIC_PERSONAL_ACCESS_TOKEN
-```
-
-Add the registry and dependency to the consuming project's `build.gradle.kts`:
-
-```kotlin
-repositories {
-    mavenCentral()
-    maven {
-        name = "WireMCGitHubPackages"
-        url = uri("https://maven.pkg.github.com/dscss1/wiremc")
-        credentials {
-            username = providers.gradleProperty("gpr.user").orNull
-                ?: System.getenv("GITHUB_ACTOR")
-            password = providers.gradleProperty("gpr.key").orNull
-                ?: System.getenv("GITHUB_TOKEN")
-        }
-        content { includeGroup("ua.dscss2") }
-    }
-}
-
-dependencies {
-    compileOnly("ua.dscss2:wiremc-paper:1.0-SNAPSHOT")
-}
-```
-
-Keep your normal Bukkit/Paper API dependency and repository as well. The WireMC
-API is `compileOnly` because the installed WireMC plugin supplies its classes at
-runtime. Do not shade another copy into your consumer plugin.
-
-For a shared packet module or client code that only needs common:
-
-```kotlin
-dependencies {
-    compileOnly("ua.dscss2:wiremc-common:1.0-SNAPSHOT")
-}
-```
-
-Use `implementation` instead if you are writing a standalone Java application
-that must supply common at runtime. For SNAPSHOT updates that Gradle has cached,
-run your consumer build with `--refresh-dependencies`.
-
 ## Publishing locally
 
 For local uploads, use a classic token with `write:packages` and repository
-access. Store it in the same user-level Gradle properties file, or set
+access. Store `gpr.user` and `gpr.key` in `~/.gradle/gradle.properties`, or set
 `GITHUB_ACTOR` and `GITHUB_TOKEN` in your environment. Do not put credentials in
 this repository or pass a real token on a command line.
 
