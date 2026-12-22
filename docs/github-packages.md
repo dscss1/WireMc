@@ -40,13 +40,13 @@ inspect the workflow log before retrying an immutable release version.
 Packages appear on the repository's **Packages** page after the workflow succeeds.
 The workflow must be committed to GitHub before it can run.
 
-## Using WireMC from another computer
+## Using WireMC as a dependency
 
 GitHub's Maven registry requires authentication even for public packages.
 Create a GitHub **personal access token (classic)** with `read:packages` and access
 to the repository. See [GitHub's Gradle registry documentation](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry).
 
-On each development computer, put the credentials in your user-level
+Store the credentials in your user-level
 `~/.gradle/gradle.properties`, outside your source repository:
 
 ```properties
@@ -93,7 +93,7 @@ Use `implementation` instead if you are writing a standalone Java application
 that must supply common at runtime. For SNAPSHOT updates that Gradle has cached,
 run your consumer build with `--refresh-dependencies`.
 
-## Publishing from a development computer
+## Publishing locally
 
 For local uploads, use a classic token with `write:packages` and repository
 access. Store it in the same user-level Gradle properties file, or set
@@ -119,5 +119,4 @@ For a local-only publication without GitHub credentials:
 ./gradlew :common:publishToMavenLocal :paper:publishToMavenLocal
 ```
 
-That writes to the local Maven repository and does not make the packages
-available to other computers.
+That writes to the local Maven repository without uploading packages to GitHub.

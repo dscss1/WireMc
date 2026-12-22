@@ -9,7 +9,7 @@ Bukkit's `ServicesManager`; WireMC manages channels and player sessions.
 ## Documentation
 
 - **[Usage guide](docs/usage.md)** — a complete client/server example, shared packets, annotations, replies, events, lifecycle, configuration, and troubleshooting.
-- **[GitHub Packages](docs/github-packages.md)** — dependencies on another computer, credentials, snapshots, and publishing.
+- **[GitHub Packages](docs/github-packages.md)** — dependency setup, credentials, snapshots, and publishing.
 - **[Contributing](CONTRIBUTING.md)** — development and contribution policy.
 
 ## Quick example
