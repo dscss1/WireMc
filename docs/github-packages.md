@@ -15,55 +15,67 @@ Published coordinates:
 | --- | --- |
 | Shared packets and annotations | `ua.dscss2:wiremc-common:<version>` |
 | Bukkit service API and standalone plugin | `ua.dscss2:wiremc-paper:<version>` |
+| Fabric mod for a specific Minecraft version | `ua.dscss2:wiremc-fabric:<version>-mc<minecraft>` |
 
 The Paper publication references common transitively. The standalone Paper JAR
 also contains common classes so Bukkit can load it without another library
-loader. The Fabric mod is still built through its version-specific Gradle task;
-this workflow publishes the common and Paper libraries.
+loader. Fabric publications use the shared `wiremc-fabric` artifact ID and include
+the Minecraft version in the Maven version;
+for example, `ua.dscss2:wiremc-fabric:1.0-mc1.21.1-SNAPSHOT`.
 
-## Publishing through GitHub Actions
+Release versions follow `1.0.0-mc1.21.1`; snapshots follow
+`1.0.0-mc1.21.1-SNAPSHOT`. The root `wiremcVersion` sets the library version
+without the Minecraft suffix.
 
-The [Publish GitHub Packages workflow](../.github/workflows/publish-packages.yml)
-uses JDK 25 and the repository's built-in `GITHUB_TOKEN` with `packages: write`.
-No personal access token needs to be added as a repository secret.
+## Using the Fabric mod
 
-- A push to `main` affecting library/build files publishes `1.0-SNAPSHOT`.
-- Publishing a GitHub Release uses its tag as the package version, stripping a leading `v`: `v1.0.0` becomes `1.0.0`.
-- Actions → **Publish GitHub Packages** → **Run workflow** lets you enter a version explicitly.
+Add the repository to your mod's `build.gradle.kts`:
 
-The workflow checks common and Paper before uploading, and publishes common
-before Paper. Concurrent runs are queued to avoid interleaving publications.
-Use a new release version for each release; reuse SNAPSHOT versions for ongoing
-development. A failed publication may have uploaded common before Paper failed;
-inspect the workflow log before retrying an immutable release version.
-
-Packages appear on the repository's **Packages** page after the workflow succeeds.
-The workflow must be committed to GitHub before it can run.
-
-## Publishing locally
-
-For local uploads, use a classic token with `write:packages` and repository
-access. Store `gpr.user` and `gpr.key` in `~/.gradle/gradle.properties`, or set
-`GITHUB_ACTOR` and `GITHUB_TOKEN` in your environment. Do not put credentials in
-this repository or pass a real token on a command line.
-
-```bash
-./gradlew publishGitHubPackages
-./gradlew publishGitHubPackages -PwiremcVersion=1.0.0
+```kotlin
+repositories {
+    maven("https://maven.pkg.github.com/dscss1/wiremc") {
+        credentials {
+            username = providers.gradleProperty("gpr.user").orNull
+            password = providers.gradleProperty("gpr.key").orNull
+        }
+    }
+}
 ```
 
-The default target is `dscss1/WireMc`. A fork can override it with
-`-PgithubRepository=owner/repository`; GitHub Actions automatically supplies its
-own repository through `GITHUB_REPOSITORY`.
+Store credentials in user-level `~/.gradle/gradle.properties`. Downloads require
+a classic GitHub token with `read:packages`.
 
-An ordinary build does not require credentials. `validateGitHubPackages` checks
-publication settings without printing the username or token. Publication tasks
-run that check and the corresponding module's verification tasks before upload.
+For remapping Loom on Minecraft 1.21.x:
 
-For a local-only publication without GitHub credentials:
-
-```bash
-./gradlew :common:publishToMavenLocal :paper:publishToMavenLocal
+```kotlin
+dependencies {
+    modImplementation("ua.dscss2:wiremc-fabric:1.0-mc1.21.1-SNAPSHOT")
+}
 ```
 
-That writes to the local Maven repository without uploading packages to GitHub.
+For unobfuscated Loom on Minecraft 26.x:
+
+```kotlin
+dependencies {
+    implementation("ua.dscss2:wiremc-fabric:1.0-mc26.4.1-SNAPSHOT")
+}
+```
+
+Declare `"wiremc": "*"` in your mod's `fabric.mod.json` dependencies. Players
+still install WireMC and Fabric API alongside your mod.
+
+## Publishing
+
+The GitHub Actions workflow publishes common, Paper, and all supported Fabric
+versions on matching pushes to `main`, published releases, or manual dispatch.
+Release tags strip a leading `v`; manual dispatch accepts an explicit version.
+The workflow uses the built-in `GITHUB_TOKEN` with `packages: write`.
+
+For a local upload, configure `gpr.user` and `gpr.key` in user-level Gradle
+properties, using a token with `write:packages`, then run:
+
+```bash
+./gradlew publishGitHubPackages -PwiremcVersion=1.0-SNAPSHOT
+```
+
+Build changes must reach GitHub before the updated workflow can publish them.

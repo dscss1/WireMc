@@ -29,11 +29,11 @@ API dependency.
 Bundle your own shared packet classes into your server plugin and client mod.
 Do not bundle WireMC API classes into a server consumer: the standalone WireMC
 plugin supplies them. The client also needs the matching WireMC Fabric mod on
-its development compile/runtime classpath. That Fabric artifact is currently
-built as a mod JAR rather than published by the Java-library Maven workflow.
-For a Minecraft 26.4.1 project using unobfuscated Loom, a local development
-dependency can be `implementation(files("libs/wiremc-fabric-1.0-SNAPSHOT+mc26.4.1.jar"))`.
-For remapping Loom on 1.21.x, use `modImplementation(files(...))` with its matching JAR.
+its development compile/runtime classpath. Use `modImplementation("ua.dscss2:wiremc-fabric:1.0-mc1.21.1-SNAPSHOT")`
+with remapping Loom on 1.21.x, or
+`implementation("ua.dscss2:wiremc-fabric:1.0-mc26.4.1-SNAPSHOT")` with unobfuscated
+Loom on 26.x. Choose the artifact matching your Minecraft version. See
+[GitHub Packages](github-packages.md) for repository and credential setup.
 
 ## 2. Define shared packet classes
 

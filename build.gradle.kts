@@ -89,9 +89,10 @@ project(":paper") {
 
 tasks.register("publishGitHubPackages") {
     group = "publishing"
-    description = "Checks and publishes common and paper to GitHub Packages."
+    description = "Checks and publishes common, paper and all Fabric versions to GitHub Packages."
     dependsOn(":common:publishMavenJavaPublicationToGitHubPackagesRepository",
-        ":paper:publishMavenJavaPublicationToGitHubPackagesRepository")
+        ":paper:publishMavenJavaPublicationToGitHubPackagesRepository",
+        ":fabric:publishAllGitHubPackages")
 }
 
 // The root is an aggregator, not an empty Java artifact.

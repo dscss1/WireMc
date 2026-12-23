@@ -3,8 +3,10 @@ import groovy.json.JsonSlurper
 
 plugins {
     id("dev.kikugie.loom-back-compat")
+    `maven-publish`
 }
 
+group = rootProject.group
 version = "${rootProject.version}+mc${sc.current.version}"
 base.archivesName = "wiremc-fabric"
 val minecraftVersion = sc.current.version
@@ -90,3 +92,16 @@ val verifyModJar by tasks.registering {
     }
 }
 tasks.check { dependsOn(verifyModJar) }
+
+publishing {
+    publications.create<MavenPublication>("mavenJava") {
+        from(components["java"])
+        artifactId = "wiremc-fabric"
+        val libraryVersion = rootProject.version.toString()
+        version = if (libraryVersion.endsWith("-SNAPSHOT")) {
+            "${libraryVersion.removeSuffix("-SNAPSHOT")}-mc$minecraftVersion-SNAPSHOT"
+        } else {
+            "$libraryVersion-mc$minecraftVersion"
+        }
+    }
+}

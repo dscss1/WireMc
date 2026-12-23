@@ -20,3 +20,8 @@ tasks.register("cleanAll") {
     group = "build"
     dependsOn(subprojects.map { "${it.path}:clean" })
 }
+
+tasks.register("publishAllGitHubPackages") {
+    group = "publishing"
+    dependsOn(subprojects.map { "${it.path}:publishMavenJavaPublicationToGitHubPackagesRepository" })
+}
